@@ -1,7 +1,7 @@
 import {
   APP_ID,
   APP_SECRET,
-  ADMIN_ID,
+  PAGE_ID,
   cookieValue,
   sign,
   makeSession,
@@ -21,7 +21,7 @@ export async function handler(event) {
     return json(400, { error: 'Connexion Facebook annulée ou invalide' });
   }
 
-  if (!APP_ID || !APP_SECRET || !ADMIN_ID) {
+  if (!APP_ID || !APP_SECRET || !PAGE_ID) {
     return json(500, { error: 'Configuration Facebook manquante' });
   }
 
@@ -73,11 +73,38 @@ export async function handler(event) {
       return json(401, { error: 'Impossible de vérifier le compte Facebook' });
     }
 
-    if (String(user.id) !== String(ADMIN_ID)) {
-      return json(403, { error: 'Compte Facebook non autorisé' });
+    const pagesParams = new URLSearchParams({
+      fields: 'id,name',
+      access_token: tokenData.access_token
+    });
+
+    const pagesResponse = await fetch(
+      `https://graph.facebook.com/v22.0/me/accounts?${pagesParams}`
+    );
+
+    const pagesData = await pagesResponse.json();
+
+    if (!pagesResponse.ok || !Array.isArray(pagesData.data)) {
+      return json(403, {
+        error: 'Impossible de vérifier vos accès aux Pages Facebook. Vérifiez pages_show_list.'
+      });
     }
 
-    const session = makeSession(user);
+    const page = pagesData.data.find(
+      item => String(item.id) === String(PAGE_ID)
+    );
+
+    if (!page) {
+      return json(403, {
+        error: 'Accès à la Page STORE Gaming refusé. Vérifiez vos accès à la Page.'
+      });
+    }
+
+    const session = makeSession({
+      ...user,
+      pageId: page.id,
+      pageName: page.name
+    });
 
     return redirect('/', {
       'set-cookie': `sg_session=${encodeURIComponent(session)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`

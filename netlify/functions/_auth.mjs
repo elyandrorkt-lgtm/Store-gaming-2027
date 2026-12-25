@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 export const APP_ID = process.env.FACEBOOK_APP_ID;
 export const APP_SECRET = process.env.FACEBOOK_APP_SECRET;
 export const ADMIN_ID = process.env.FACEBOOK_ADMIN_ID;
+export const PAGE_ID = process.env.FACEBOOK_PAGE_ID;
 export const SESSION_SECRET = process.env.SESSION_SECRET;
 
 export function cookieValue(event, name) {
@@ -16,7 +17,7 @@ export function sign(value) {
 }
 
 export function makeSession(user) {
-  const payload = Buffer.from(JSON.stringify({ id: user.id, name: user.name, exp: Date.now() + 7 * 86400000 })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ id: user.id, name: user.name, pageId: user.pageId, pageName: user.pageName, exp: Date.now() + 7 * 86400000 })).toString('base64url');
   return `${payload}.${sign(payload)}`;
 }
 

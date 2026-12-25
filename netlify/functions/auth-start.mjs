@@ -20,7 +20,8 @@ export async function handler(event) {
     client_id: APP_ID,
     redirect_uri: redirectUri,
     state,
-    scope: 'public_profile',
+    config_id: '1327563079545486',
+    override_default_response_type: 'true',
     response_type: 'code'
   });
 

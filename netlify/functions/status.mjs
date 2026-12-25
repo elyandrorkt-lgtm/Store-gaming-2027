@@ -1,4 +1,4 @@
-import { readSession, json, ADMIN_ID } from './_auth.mjs';
+import { readSession, json, PAGE_ID } from './_auth.mjs';
 
 export async function handler(event) {
   if (event.httpMethod !== 'GET') {
@@ -7,7 +7,7 @@ export async function handler(event) {
 
   const user = readSession(event);
 
-  if (!user || String(user.id) !== String(ADMIN_ID)) {
+  if (!user || !PAGE_ID || String(user.pageId) !== String(PAGE_ID)) {
     return json(401, { authenticated: false });
   }
 
@@ -16,7 +16,9 @@ export async function handler(event) {
     admin: true,
     user: {
       id: user.id,
-      name: user.name
+      name: user.name,
+      pageId: user.pageId,
+      pageName: user.pageName
     }
   });
 }

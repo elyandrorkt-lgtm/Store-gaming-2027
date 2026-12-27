@@ -143,7 +143,7 @@ header{background:#ffffffef;border-bottom:1px solid #dce1eb}
   <div class="sg-splash-caption">Votre boutique gaming</div>
   <div class="sg-splash-track" aria-hidden="true"></div>
 </div>
-<header><div class="top"><div class="logo">SG</div><div><div class="brand">STORE Gaming</div><div class="online" id="publicAdminStatus">Admin hors ligne</div><button class="admin-entry" type="button" onclick="openAdminPanel()">Espace Admin</button></div><div class="top-actions"><button class="iconbtn" aria-label="Historique" onclick="showPage('history')">⟳</button><button class="iconbtn" aria-label="Panier" onclick="openCart()">🛒<span class="count" id="count">0</span></button></div></div></header>
+<header><div class="top"><div class="logo">SG</div><div><div class="brand">STORE Gaming</div><div class="online" id="publicAdminStatus">Admin hors ligne</div></div><div class="top-actions"><button class="iconbtn" aria-label="Historique" onclick="showPage('history')">⟳</button><button class="iconbtn" aria-label="Panier" onclick="openCart()">🛒<span class="count" id="count">0</span></button></div></div></header>
 <main>
 <section class="sg-promo" aria-label="Les avantages STORE Gaming">
   <div class="sg-promo-track">
@@ -219,7 +219,21 @@ function verifyUID(){const v=document.getElementById('uid').value.trim(),s=docum
 function choosePay(p){payment=p;document.getElementById('mvola').classList.toggle('active',p==='MVola');document.getElementById('orange').classList.toggle('active',p==='Orange Money')}
 function summary(){const uid=document.getElementById('uid').value.trim(),nick=document.getElementById('nickname').value.trim(),ref=document.getElementById('reference').value.trim(),total=cart.reduce((a,x)=>a+x.price*x.q,0);return {uid,nick,ref,total,contact:document.getElementById('contact').value.trim()}}
 function placeOrder(){const s=summary(),out=document.getElementById('orderStatus');if(!cart.length){out.textContent='Votre panier est vide.';return}if(!/^\d{5,15}$/.test(s.uid)||!s.nick||!s.contact){out.textContent='Veuillez renseigner UID, pseudo et numéro de contact.';return}const lines=cart.map(x=>`${x.name} — ${x.product} × ${x.q} : ${fmt(x.price*x.q)}`).join('\n');out.textContent=`RÉCAPITULATIF DE COMMANDE\nUID : ${s.uid}\nPseudo : ${s.nick}\nContact : ${s.contact}\n${lines}\nTotal : ${fmt(s.total)}\nPaiement : ${payment}\nNuméro : ${payment==='MVola'?'0384787665':'0371980766'}\nBénéficiaire : MITIASEDERA Rakoto Abel\nRéférence : ${s.ref||'à ajouter après transfert'}\n\nVérifiez ces informations avant de payer.`;}
-function markPaid(){const s=summary(),out=document.getElementById('orderStatus');if(!cart.length||!s.uid||!s.nick){out.textContent='Ajoutez un produit et renseignez UID + pseudo avant de continuer.';return}if(!s.ref){out.textContent='Après le transfert, saisissez la référence de transaction. Le paiement doit être vérifié manuellement par STORE GAMING.';return}history.unshift({date:new Date().toLocaleString('fr-FR'),total:s.total,method:payment,ref:s.ref,uid:s.uid});document.getElementById('historyList').innerHTML=history.map(h=>`<div class="historyrow">Commande — ${h.date}<br>${fmt(h.total)} · ${h.method}<br>Réf. ${h.ref} · UID ${h.uid}<br><span class="muted">En attente de vérification manuelle</span></div>`).join('');out.textContent='Votre commande est préparée et enregistrée dans cette page. Le paiement n’est pas confirmé automatiquement : STORE GAMING doit vérifier le transfert.';out.style.color='#ffdb8b'}
+async function markPaid(){
+const s=summary(),out=document.getElementById("orderStatus");
+if(!cart.length||!/^\d{5,15}$/.test(s.uid)||!s.nick||!s.contact){out.textContent="Veuillez renseigner UID, pseudo, contact et ajouter un produit.";return}
+if(!s.ref){out.textContent="Après le transfert, saisissez la référence de transaction.";return}
+out.textContent="Envoi de votre commande...";
+try{
+const response=await fetch("/.netlify/functions/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:s.uid,nick:s.nick,contact:s.contact,ref:s.ref,payment,cart:cart.map(x=>({gid:x.gid,cat:x.cat,i:x.i,q:x.q}))})});
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||"Erreur serveur");
+history.unshift({date:new Date().toLocaleString("fr-FR"),total:data.total,method:payment,ref:s.ref,uid:s.uid});
+document.getElementById("historyList").innerHTML=history.map(h=>`<div class="historyrow">Commande — ${h.date}<br>${fmt(h.total)} · ${h.method}<br>Réf. ${h.ref} · UID ${h.uid}<br><span class="muted">En attente de vérification manuelle</span></div>`).join("");
+out.textContent="Commande envoyée ! Référence : "+data.orderId+". Paiement en attente de vérification manuelle par STORE GAMING.";
+out.style.color="#ffdb8b";
+}catch(error){out.textContent="Échec de l’envoi : "+error.message+". Réessayez plus tard.";out.style.color="#ff8794"}
+}
 
 function setTheme(mode){document.body.classList.add('light');try{localStorage.setItem('sg-theme','light')}catch(e){}}
 function changeZoom(delta){let z=parseInt(document.getElementById('zoomValue').textContent)||100;z=Math.max(10,Math.min(150,z+delta));document.getElementById('zoomValue').textContent=z+'%';document.body.style.zoom=(z/100);try{localStorage.setItem('sg-zoom',String(z))}catch(e){}}
@@ -251,9 +265,187 @@ renderGames();renderCart();
    <p id="adminWelcome" style="color:#ddd"></p>
    <button id="toggleAdminStatus" type="button" onclick="toggleAdminStatus()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#21a675;color:white;font-weight:800">Passer EN LIGNE</button>
    <button type="button" onclick="adminLogout()" style="width:100%;padding:11px;margin-top:9px;border:1px solid #444;background:#202025;color:white;border-radius:10px">Se déconnecter</button>
+      <hr style="border-color:#444;margin:18px 0"><h3 style="color:white">Gestion des commandes</h3><button type="button" onclick="loadAdminOrders()" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2878d0;color:white;font-weight:800">Actualiser les commandes</button><div id="adminOrdersList" style="margin-top:12px;max-height:45vh;overflow:auto;color:white"></div>
   </div>
   <p id="adminPanelError" style="color:#ff7181;font-size:13px"></p>
  </div>
 </div>
 
-</body></html>
+
+<!-- SG_ADMIN_PRESENCE_SCRIPT -->
+<script>
+let sgAdminAuthenticated = false;
+let sgHeartbeatTimer = null;
+
+async function refreshAdminStatus() {
+  try {
+    const response = await fetch('/.netlify/functions/presence', {
+      cache: 'no-store'
+    });
+    const data = await response.json();
+    const label = document.getElementById('publicAdminStatus');
+    if (label) {
+      label.textContent = data.online ? 'Admin EN LIGNE' : 'Admin HORS LIGNE';
+    }
+  } catch {
+    const label = document.getElementById('publicAdminStatus');
+    if (label) label.textContent = 'Admin HORS LIGNE';
+  }
+}
+
+async function sendAdminHeartbeat() {
+  if (!sgAdminAuthenticated || document.visibilityState !== 'visible') return;
+  try {
+    await fetch('/.netlify/functions/presence', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    refreshAdminStatus();
+  } catch {}
+}
+
+function startAdminHeartbeat() {
+  if (sgHeartbeatTimer) clearInterval(sgHeartbeatTimer);
+  sendAdminHeartbeat();
+  sgHeartbeatTimer = setInterval(sendAdminHeartbeat, 20000);
+}
+
+function stopAdminHeartbeat() {
+  if (sgHeartbeatTimer) clearInterval(sgHeartbeatTimer);
+  sgHeartbeatTimer = null;
+  sgAdminAuthenticated = false;
+}
+
+async function loadAdminOrders() {
+  const box = document.getElementById('adminOrdersList');
+  if (!sgAdminAuthenticated) return;
+  box.textContent = 'Chargement...';
+  try {
+    const r = await fetch('/.netlify/functions/orders', {
+      credentials: 'same-origin', cache: 'no-store'
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Erreur serveur');
+    if (!d.orders || !d.orders.length) {
+      box.textContent = 'Aucune commande reçue.';
+      return;
+    }
+    box.replaceChildren();
+    d.orders.forEach(o => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#25252c;border:1px solid #444;border-radius:12px;padding:12px;margin:10px 0';
+      const info = document.createElement('pre');
+      info.style.whiteSpace = 'pre-wrap';
+      info.textContent = 'Commande: ' + o.id +
+        '\nUID: ' + o.uid + '\nPseudo: ' + o.nickname +
+        '\nContact: ' + o.contact + '\nPaiement: ' + o.payment +
+        '\nRéférence: ' + o.reference + '\nTotal: ' +
+        Number(o.total).toLocaleString('fr-FR') + ' Ar' +
+        '\nStatut: ' + o.status + '\nProduits: ' +
+        o.items.map(i => i.game + ' - ' + i.product + ' x' + i.quantity).join(', ');
+      card.appendChild(info);
+      ['Paiement confirmé', 'Livrée'].forEach(status => {
+        const b = document.createElement('button');
+        b.textContent = status;
+        b.style.cssText = 'padding:9px;margin:5px;background:#2878d0;color:white;border:0;border-radius:8px';
+        b.addEventListener('click', () => updateOrderStatus(o.id, status));
+        card.appendChild(b);
+      });
+      box.appendChild(card);
+    });
+  } catch (e) {
+    box.textContent = e.message || 'Erreur de chargement.';
+  }
+}
+
+async function updateOrderStatus(id, status) {
+  if (!sgAdminAuthenticated) return;
+  if (!confirm('Confirmer le statut : ' + status + ' ?')) return;
+  try {
+    const r = await fetch('/.netlify/functions/orders', {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Erreur serveur');
+    await loadAdminOrders();
+  } catch (e) {
+    alert(e.message || 'Erreur de mise à jour.');
+  }
+}
+
+async function openAdminPanel() {
+  const panel = document.getElementById('adminPanel');
+  if (panel) panel.style.display = 'flex';
+
+  const info = document.getElementById('adminPanelInfo');
+  const login = document.getElementById('facebookLoginButton');
+  const controls = document.getElementById('adminControls');
+  const error = document.getElementById('adminPanelError');
+
+  if (info) info.textContent = 'Fanamarinana ny session Admin...';
+  if (error) error.textContent = '';
+
+  try {
+    const response = await fetch('/.netlify/functions/status', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    const data = await response.json();
+
+    if (data.authenticated) {
+      sgAdminAuthenticated = true;
+      if (login) login.style.display = 'none';
+      if (controls) controls.style.display = 'block';
+      if (info) info.textContent = 'Session Admin mavitrika.';
+      const welcome = document.getElementById('adminWelcome');
+      if (welcome) welcome.textContent = 'Tongasoa, ' + (data.user?.name || 'Admin') + '!';
+      const toggle = document.getElementById('toggleAdminStatus');
+      if (toggle) toggle.style.display = 'none';
+      startAdminHeartbeat();
+    } else {
+      stopAdminHeartbeat();
+      if (login) login.style.display = 'block';
+      if (controls) controls.style.display = 'none';
+      if (info) info.textContent = 'Connectez-vous avec le compte Facebook autorisé.';
+    }
+  } catch {
+    if (error) error.textContent = 'Tsy afaka nifandray tamin’ny serveur.';
+  }
+}
+
+function closeAdminPanel() {
+  const panel = document.getElementById('adminPanel');
+  if (panel) panel.style.display = 'none';
+}
+
+async function adminLogout() {
+  try {
+    await fetch('/.netlify/functions/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+  } catch {}
+
+  stopAdminHeartbeat();
+  const login = document.getElementById('facebookLoginButton');
+  const controls = document.getElementById('adminControls');
+  const info = document.getElementById('adminPanelInfo');
+  if (login) login.style.display = 'block';
+  if (controls) controls.style.display = 'none';
+  if (info) info.textContent = 'Déconnecté.';
+  refreshAdminStatus();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') sendAdminHeartbeat();
+});
+
+refreshAdminStatus();
+setInterval(refreshAdminStatus, 15000);
+</script>
+\n</body></html>

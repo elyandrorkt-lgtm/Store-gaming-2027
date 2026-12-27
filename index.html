@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f5f8"><title>STORE Gaming — Boutique</title>
+<meta name="theme-color" content="#f4f5f8">
+<link rel="manifest" href="/manifest.webmanifest"><title>STORE Gaming — Boutique</title>
 <style>
 :root{--bg:#09090b;--panel:#17171b;--panel2:#202025;--line:#2b2b32;--muted:#a4a4ad;--white:#f7f7f8;--accent:#2864ed;--green:#21c58e;--red:#ff4058}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:110px}button,input{font:inherit}button{cursor:pointer}
@@ -138,12 +139,12 @@ header{background:#ffffffef;border-bottom:1px solid #dce1eb}
 </style></head>
 <body class="light">
 <div id="sg-splash" role="status" aria-label="Bienvenue sur STORE Gaming">
-  <div class="sg-splash-logo">SG</div>
+  <div class="sg-splash-logo"><img data-page-picture alt="STORE Gaming"></div>
   <div class="sg-splash-name">STORE <span>Gaming</span></div>
   <div class="sg-splash-caption">Votre boutique gaming</div>
   <div class="sg-splash-track" aria-hidden="true"></div>
 </div>
-<header><div class="top"><div class="logo">SG</div><div><div class="brand">STORE Gaming</div><div class="online" id="publicAdminStatus">Admin hors ligne</div></div><div class="top-actions"><button class="iconbtn" aria-label="Historique" onclick="showPage('history')">⟳</button><button class="iconbtn" aria-label="Panier" onclick="openCart()">🛒<span class="count" id="count">0</span></button></div></div></header>
+<header><div class="top"><div class="logo"><img data-page-picture alt="STORE Gaming"></div><div><div class="brand">STORE Gaming</div><button type="button" class="admin-entry" id="adminEntryButton" style="display:none" onclick="openAdminPanel()">Admin</button><div class="online" id="publicAdminStatus">Admin hors ligne</div></div><div class="top-actions"><button type="button" id="adminOrdersShortcut" aria-label="Boîte de commande" title="Boîte de commande" style="display:none;border:1px solid #34343d;background:#19191e;color:white;border-radius:10px;padding:9px 12px;font-size:18px;font-weight:800" onclick="openAdminPanel();setTimeout(loadAdminOrders,300)">✉️</button><button class="iconbtn" aria-label="Panier" onclick="openCart()">🛒<span class="count" id="count">0</span></button></div></div></header>
 <main>
 <section class="sg-promo" aria-label="Les avantages STORE Gaming">
   <div class="sg-promo-track">
@@ -161,6 +162,23 @@ header{background:#ffffffef;border-bottom:1px solid #dce1eb}
   </div>
   <div class="sg-promo-dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
+
+<section id="facebookPageProfile" style="margin:14px 14px 22px;background:white;border:1px solid #e8e8ed;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #0000000a" hidden>
+  <div id="fbPageCover" style="height:125px;background:#e9edf3 center/cover no-repeat"></div>
+  <div style="padding:0 15px 16px">
+    <div style="display:flex;align-items:end;gap:12px;margin-top:-35px;position:relative">
+      <img id="fbPagePicture" alt="STORE Gaming" style="width:76px;height:76px;border:4px solid white;border-radius:50%;object-fit:cover;background:white">
+      <div style="padding-bottom:8px;flex:1;min-width:0">
+        <strong id="fbPageName" style="font-size:18px;display:block"></strong>
+        <span id="fbPageCategory" style="font-size:12px;color:#777"></span>
+      </div>
+    </div>
+    <p id="fbPageDescription" style="font-size:13px;line-height:1.5;color:#444;margin:12px 0"></p>
+    <div id="fbPageFollowers" style="font-size:12px;color:#666;margin-bottom:13px"></div>
+    <a id="fbPageLink" href="https://www.facebook.com/" target="_blank" rel="noopener" style="display:block;text-align:center;background:#1877f2;color:white;text-decoration:none;padding:11px;border-radius:10px;font-weight:700;font-size:14px">Visiter notre Page Facebook</a>
+  </div>
+</section>
+
 <section id="homePage" class="view active"><div class="page-title">TOUS LES JEUX</div><div class="subtitle">Rechargez vos jeux préférés instantanément.</div>
 <div class="search"><span>🔍</span><input id="search" placeholder="Rechercher" oninput="filterGames()"></div>
 <div class="tabs"><button class="active" onclick="setStoreTab(this,'topup')">Top Up</button><button onclick="setStoreTab(this,'gift')">Cartes Cadeaux</button></div>
@@ -208,7 +226,27 @@ const fmt=n=>Number(n).toLocaleString('fr-FR')+' Ar';
 function renderGames(){const q=document.getElementById('search').value.toLowerCase();const list=games.filter(g=>g.name.toLowerCase().includes(q));document.getElementById('gameCount').textContent=list.length+' jeux';document.getElementById('gamesGrid').innerHTML=list.map(g=>`<button class="game" onclick="openGame('${g.id}')"><span class="cover"><img src="${g.image}" alt="${g.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${g.emoji}'"></span><span class="game-name">${g.name}</span></button>`).join('')||'<p class="muted">Aucun jeu trouvé.</p>'}
 function filterGames(){renderGames()}function setView(v){document.getElementById('gamesGrid').classList.toggle('list',v==='list');document.getElementById('gridBtn').classList.toggle('active',v==='grid');document.getElementById('listBtn').classList.toggle('active',v==='list')}
 function setStoreTab(btn,tab){document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(tab==='gift')document.getElementById('gameCount').textContent='Cartes cadeaux — bientôt disponibles';else renderGames()}
-function showPage(p){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));const id={home:'homePage',history:'historyPage',account:'accountPage',access:'accessPage',support:'supportPage'}[p]||'homePage';document.getElementById(id).classList.add('active');document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));window.scrollTo(0,0)}
+
+function escapeHistoryText(value){
+ return String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+async function loadClientHistory(){
+ const box=document.getElementById('historyList');
+ box.textContent='Chargement de vos commandes...';
+ try{
+  const response=await fetch('/api/orders?view=client',{cache:'no-store',credentials:'same-origin'});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Historique indisponible');
+  if(!Array.isArray(data.orders)||!data.orders.length){
+   box.textContent='Aucune commande enregistrée sur cet appareil.';
+   return;
+  }
+  box.innerHTML=data.orders.map(o=>'<div class="historyrow">Commande — '+escapeHistoryText(new Date(o.createdAt).toLocaleString('fr-FR'))+'<br>'+fmt(o.total)+' · '+escapeHistoryText(o.payment)+'<br>Réf. '+escapeHistoryText(o.reference)+' · UID '+escapeHistoryText(o.uid)+'<br>'+escapeHistoryText(o.nickname)+'<br>'+escapeHistoryText(o.status)+'</div>').join('');
+ }catch(e){
+  box.textContent=e.message||'Impossible de charger vos commandes.';
+ }
+}
+function showPage(p){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));const id={home:'homePage',history:'historyPage',account:'accountPage',access:'accessPage',support:'supportPage'}[p]||'homePage';document.getElementById(id).classList.add('active');document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='history')loadClientHistory();window.scrollTo(0,0)}
 function openGame(id){selectedGame=id;const g=games.find(x=>x.id===id);selectedCat=g.cats[0];document.getElementById('gameHero').innerHTML=`<div class="gamehero"><div class="cover"><img src="${g.image}" alt="${g.name}"></div><div><h2>${g.name}</h2><p>${g.desc}</p></div></div>`;document.getElementById('categoryTabs').innerHTML=g.cats.map(c=>`<button class="${c===selectedCat?'active':''}" onclick="selectCategory('${c.replace(/'/g,"\\'")}',this)">${c}</button>`).join('');renderPacks();document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById('detailPage').classList.add('active');document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.remove('active'));window.scrollTo(0,0)}
 function selectCategory(c,btn){selectedCat=c;document.querySelectorAll('.category-tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderPacks()}
 function renderPacks(){const g=games.find(x=>x.id===selectedGame),items=g.prices[selectedCat]||[];document.getElementById('packs').innerHTML=items.length?items.map((p,i)=>`<article class="pack" style="animation-delay:${Math.min(i*65,520)}ms"><img class="product-image" src="${packImage(g.id,selectedCat,p[0])}" alt="${g.name} — ${p[0]}" loading="lazy"><strong>${p[0]}</strong><div class="price">${fmt(p[1])}</div><button class="primary" onclick="addCart('${g.id}',${i})">＋ Ajouter</button></article>`).join(''):`<div class="notice" style="grid-column:1/-1">Les tarifs ${g.name} ne sont pas encore renseignés. Les autres jeux restent bien présents dans votre boutique. Envoyez-moi leurs prix pour les ajouter sans inventer de montant.</div>`}
@@ -225,11 +263,10 @@ if(!cart.length||!/^\d{5,15}$/.test(s.uid)||!s.nick||!s.contact){out.textContent
 if(!s.ref){out.textContent="Après le transfert, saisissez la référence de transaction.";return}
 out.textContent="Envoi de votre commande...";
 try{
-const response=await fetch("/.netlify/functions/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:s.uid,nick:s.nick,contact:s.contact,ref:s.ref,payment,cart:cart.map(x=>({gid:x.gid,cat:x.cat,i:x.i,q:x.q}))})});
+const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:s.uid,nick:s.nick,contact:s.contact,ref:s.ref,payment,cart:cart.map(x=>({gid:x.gid,cat:x.cat,i:x.i,q:x.q}))})});
 const data=await response.json();
 if(!response.ok)throw new Error(data.error||"Erreur serveur");
-history.unshift({date:new Date().toLocaleString("fr-FR"),total:data.total,method:payment,ref:s.ref,uid:s.uid});
-document.getElementById("historyList").innerHTML=history.map(h=>`<div class="historyrow">Commande — ${h.date}<br>${fmt(h.total)} · ${h.method}<br>Réf. ${h.ref} · UID ${h.uid}<br><span class="muted">En attente de vérification manuelle</span></div>`).join("");
+await loadClientHistory();
 out.textContent="Commande envoyée ! Référence : "+data.orderId+". Paiement en attente de vérification manuelle par STORE GAMING.";
 out.style.color="#ffdb8b";
 }catch(error){out.textContent="Échec de l’envoi : "+error.message+". Réessayez plus tard.";out.style.color="#ff8794"}
@@ -260,9 +297,11 @@ renderGames();renderCart();
  <div style="width:min(100%,420px);background:#17171b;border:1px solid #34343d;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0009">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font-size:20px">Espace Admin</h2><button type="button" onclick="closeAdminPanel()" style="background:none;color:white;border:0;font-size:25px">×</button></div>
   <p id="adminPanelInfo" style="color:#aaa;line-height:1.5">Connectez-vous avec le compte Facebook autorisé pour gérer votre statut.</p>
-  <button id="facebookLoginButton" type="button" onclick="location.href='/.netlify/functions/auth-start'" style="width:100%;padding:13px;border:0;border-radius:10px;background:#1877f2;color:white;font-weight:800">Continuer avec Facebook</button>
+  <button id="facebookLoginButton" type="button" onclick="location.href='/api/auth-start'" style="width:100%;padding:13px;border:0;border-radius:10px;background:#1877f2;color:white;font-weight:800">Continuer avec Facebook</button>
   <div id="adminControls" style="display:none;margin-top:14px">
    <p id="adminWelcome" style="color:#ddd"></p>
+   <button id="enableAdminPush" type="button" onclick="enableAdminPush()" style="width:100%;padding:12px;margin-top:10px;border:1px solid #2878d0;border-radius:10px;background:#202b3b;color:white;font-weight:800">Activer les notifications</button>
+   <p id="adminPushInfo" style="color:#aaa;font-size:13px"></p>
    <button id="toggleAdminStatus" type="button" onclick="toggleAdminStatus()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#21a675;color:white;font-weight:800">Passer EN LIGNE</button>
    <button type="button" onclick="adminLogout()" style="width:100%;padding:11px;margin-top:9px;border:1px solid #444;background:#202025;color:white;border-radius:10px">Se déconnecter</button>
       <hr style="border-color:#444;margin:18px 0"><h3 style="color:white">Gestion des commandes</h3><button type="button" onclick="loadAdminOrders()" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2878d0;color:white;font-weight:800">Actualiser les commandes</button><div id="adminOrdersList" style="margin-top:12px;max-height:45vh;overflow:auto;color:white"></div>
@@ -277,29 +316,54 @@ renderGames();renderCart();
 let sgAdminAuthenticated = false;
 let sgHeartbeatTimer = null;
 
+async function checkAdminSession() {
+  const button = document.getElementById('adminEntryButton');
+  const mailbox = document.getElementById('adminOrdersShortcut');
+  try {
+    const r = await fetch('/api/status', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    const d = await r.json();
+    sgAdminAuthenticated = r.ok &&
+      d.authenticated === true && d.admin === true;
+    if (button) button.style.display = 'none';
+    if (mailbox) mailbox.style.display =
+      sgAdminAuthenticated ? 'inline-block' : 'none';
+    if (!sgAdminAuthenticated) stopAdminHeartbeat();
+  } catch {
+    sgAdminAuthenticated = false;
+    if (button) button.style.display = 'none';
+    if (mailbox) mailbox.style.display = 'none';
+    stopAdminHeartbeat();
+  }
+}
+
 async function refreshAdminStatus() {
   try {
-    const response = await fetch('/.netlify/functions/presence', {
+    const response = await fetch('/api/presence', {
       cache: 'no-store'
     });
     const data = await response.json();
     const label = document.getElementById('publicAdminStatus');
     if (label) {
-      label.textContent = data.online ? 'Admin EN LIGNE' : 'Admin HORS LIGNE';
+      label.textContent = data.online ? 'Admin EN LIGNE' : 'Admin HORS LIGNE'; label.classList.toggle('is-online', !!data.online);
     }
   } catch {
     const label = document.getElementById('publicAdminStatus');
-    if (label) label.textContent = 'Admin HORS LIGNE';
+    if (label) { label.textContent = 'Admin HORS LIGNE'; label.classList.remove('is-online'); }
   }
 }
 
 async function sendAdminHeartbeat() {
   if (!sgAdminAuthenticated || document.visibilityState !== 'visible') return;
   try {
-    await fetch('/.netlify/functions/presence', {
+    await fetch('/api/presence', {
       method: 'POST',
       credentials: 'same-origin',
-      cache: 'no-store'
+      cache: 'no-store',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'online'})
     });
     refreshAdminStatus();
   } catch {}
@@ -309,6 +373,33 @@ function startAdminHeartbeat() {
   if (sgHeartbeatTimer) clearInterval(sgHeartbeatTimer);
   sendAdminHeartbeat();
   sgHeartbeatTimer = setInterval(sendAdminHeartbeat, 20000);
+}
+
+async function toggleAdminStatus() {
+  if (!sgAdminAuthenticated) return;
+  const toggle = document.getElementById('toggleAdminStatus');
+
+  if (sgHeartbeatTimer) {
+    clearInterval(sgHeartbeatTimer);
+    sgHeartbeatTimer = null;
+    try {
+      const r = await fetch('/api/presence', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'offline'})
+      });
+      if (!r.ok) throw new Error('Statut non modifié');
+      if (toggle) toggle.textContent = 'Passer EN LIGNE';
+      refreshAdminStatus();
+    } catch {
+      if (toggle) toggle.textContent = 'Erreur, réessayez';
+    }
+  } else {
+    startAdminHeartbeat();
+    if (toggle) toggle.textContent = 'Passer HORS LIGNE';
+  }
 }
 
 function stopAdminHeartbeat() {
@@ -322,7 +413,7 @@ async function loadAdminOrders() {
   if (!sgAdminAuthenticated) return;
   box.textContent = 'Chargement...';
   try {
-    const r = await fetch('/.netlify/functions/orders', {
+    const r = await fetch('/api/orders', {
       credentials: 'same-origin', cache: 'no-store'
     });
     const d = await r.json();
@@ -363,7 +454,7 @@ async function updateOrderStatus(id, status) {
   if (!sgAdminAuthenticated) return;
   if (!confirm('Confirmer le statut : ' + status + ' ?')) return;
   try {
-    const r = await fetch('/.netlify/functions/orders', {
+    const r = await fetch('/api/orders', {
       method: 'PATCH',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
@@ -377,6 +468,80 @@ async function updateOrderStatus(id, status) {
   }
 }
 
+
+async function enableAdminPush() {
+  const button = document.getElementById('enableAdminPush');
+  const info = document.getElementById('adminPushInfo');
+
+  const message = value => { if (info) info.textContent = value; };
+
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      message('Notifications Push non prises en charge par ce navigateur.');
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      message('Autorisez les notifications dans les paramètres du navigateur.');
+      return;
+    }
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Activation...';
+    }
+
+    const permission = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+
+    if (permission !== 'granted') {
+      message('Autorisation des notifications refusée.');
+      return;
+    }
+
+    const keyResponse = await fetch('/api/push-subscribe', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!keyResponse.ok) throw new Error('Clé Push indisponible.');
+
+    const keyData = await keyResponse.json();
+    if (!keyData.publicKey) throw new Error('Clé publique Push manquante.');
+
+    const base64 = keyData.publicKey.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+    const rawKey = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: rawKey
+      });
+    }
+
+    const response = await fetch('/api/push-subscribe', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription })
+    });
+
+    if (!response.ok) throw new Error('Tsy voatahiry ny abonnement Push.');
+
+    message('Notifications activées sur cet appareil.');
+    if (button) button.textContent = 'Notifications activées';
+  } catch (error) {
+    message(error.message || 'Échec de l’activation des notifications.');
+    if (button) button.textContent = 'Activer les notifications';
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 async function openAdminPanel() {
   const panel = document.getElementById('adminPanel');
   if (panel) panel.style.display = 'flex';
@@ -385,34 +550,47 @@ async function openAdminPanel() {
   const login = document.getElementById('facebookLoginButton');
   const controls = document.getElementById('adminControls');
   const error = document.getElementById('adminPanelError');
+  const mailbox = document.getElementById('adminOrdersShortcut');
 
   if (info) info.textContent = 'Fanamarinana ny session Admin...';
   if (error) error.textContent = '';
 
   try {
-    const response = await fetch('/.netlify/functions/status', {
+    const response = await fetch('/api/status', {
       credentials: 'same-origin',
       cache: 'no-store'
     });
     const data = await response.json();
+    sgAdminAuthenticated = response.ok &&
+      data.authenticated === true && data.admin === true;
 
-    if (data.authenticated) {
-      sgAdminAuthenticated = true;
+    if (sgAdminAuthenticated) {
       if (login) login.style.display = 'none';
       if (controls) controls.style.display = 'block';
+      if (mailbox) mailbox.style.display = 'inline-block';
       if (info) info.textContent = 'Session Admin mavitrika.';
       const welcome = document.getElementById('adminWelcome');
       if (welcome) welcome.textContent = 'Tongasoa, ' + (data.user?.name || 'Admin') + '!';
       const toggle = document.getElementById('toggleAdminStatus');
-      if (toggle) toggle.style.display = 'none';
+      if (toggle) {
+        toggle.style.display = 'block';
+        toggle.textContent = 'Passer HORS LIGNE';
+      }
       startAdminHeartbeat();
     } else {
+      sgAdminAuthenticated = false;
       stopAdminHeartbeat();
       if (login) login.style.display = 'block';
       if (controls) controls.style.display = 'none';
+      if (mailbox) mailbox.style.display = 'none';
       if (info) info.textContent = 'Connectez-vous avec le compte Facebook autorisé.';
     }
   } catch {
+    sgAdminAuthenticated = false;
+    stopAdminHeartbeat();
+    if (login) login.style.display = 'block';
+    if (controls) controls.style.display = 'none';
+    if (mailbox) mailbox.style.display = 'none';
     if (error) error.textContent = 'Tsy afaka nifandray tamin’ny serveur.';
   }
 }
@@ -423,15 +601,20 @@ function closeAdminPanel() {
 }
 
 async function adminLogout() {
+  sgAdminAuthenticated = false;
+  stopAdminHeartbeat();
+
+  const mailbox = document.getElementById('adminOrdersShortcut');
+  if (mailbox) mailbox.style.display = 'none';
+
   try {
-    await fetch('/.netlify/functions/logout', {
+    await fetch('/api/logout', {
       method: 'POST',
       credentials: 'same-origin',
       cache: 'no-store'
     });
   } catch {}
 
-  stopAdminHeartbeat();
   const login = document.getElementById('facebookLoginButton');
   const controls = document.getElementById('adminControls');
   const info = document.getElementById('adminPanelInfo');
@@ -439,6 +622,7 @@ async function adminLogout() {
   if (controls) controls.style.display = 'none';
   if (info) info.textContent = 'Déconnecté.';
   refreshAdminStatus();
+  checkAdminSession();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -446,6 +630,63 @@ document.addEventListener('visibilitychange', () => {
 });
 
 refreshAdminStatus();
+checkAdminSession();
 setInterval(refreshAdminStatus, 15000);
+setInterval(checkAdminSession, 15000);
+if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
+  openAdminPanel();
+}
 </script>
-\n</body></html>
+<style>
+.sg-splash-logo img,
+.logo img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:inherit;
+  display:block;
+}
+</style>
+
+<script>
+async function loadPagePicture() {
+  try {
+    const r = await fetch('/api/page-picture', {cache:'no-store'});
+    if (!r.ok) return;
+    const d = await r.json();
+
+    if (d.picture) {
+      document.querySelectorAll('[data-page-picture]').forEach(img => {
+        img.src = d.picture;
+      });
+      document.getElementById('fbPagePicture').src = d.picture;
+    }
+
+    const profile = document.getElementById('facebookPageProfile');
+    if (!profile || !d.name) return;
+
+    document.getElementById('fbPageName').textContent = d.name;
+    document.getElementById('fbPageCategory').textContent = d.category || '';
+    document.getElementById('fbPageDescription').textContent = d.about || d.description || '';
+    document.getElementById('fbPageFollowers').textContent =
+      d.followers !== null && d.followers !== undefined
+        ? Number(d.followers).toLocaleString('fr-FR') + ' abonnés'
+        : '';
+    document.getElementById('fbPageLink').href = d.link || 'https://www.facebook.com/';
+    if (d.cover) {
+      document.getElementById('fbPageCover').style.backgroundImage = 'url("' + d.cover + '")';
+    }
+    profile.hidden = false;
+  } catch {}
+}
+loadPagePicture();
+</script>
+\n<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .catch(err => console.error('PWA:', err));
+  });
+}
+</script>
+</body></html>

@@ -347,11 +347,11 @@ async function refreshAdminStatus() {
     const data = await response.json();
     const label = document.getElementById('publicAdminStatus');
     if (label) {
-      label.textContent = data.online ? 'Admin EN LIGNE' : 'Admin HORS LIGNE'; label.classList.toggle('is-online', !!data.online);
+      label.textContent = data.online ? 'Admin en ligne' : 'Admin hors ligne'; label.classList.toggle('is-online', !!data.online);
     }
   } catch {
     const label = document.getElementById('publicAdminStatus');
-    if (label) { label.textContent = 'Admin HORS LIGNE'; label.classList.remove('is-online'); }
+    if (label) { label.textContent = 'Admin hors ligne'; label.classList.remove('is-online'); }
   }
 }
 
